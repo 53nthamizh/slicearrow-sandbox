@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ app_name }} — status</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         margin: 0; padding: 2rem; max-width: 720px; margin-inline: auto;
+         line-height: 1.5; }
+  .banner { background: #16a34a; color: #fff; padding: 0.75rem 1rem;
+            border-radius: 6px; font-weight: 700; text-align: center;
+            margin-bottom: 1.5rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  h1 { margin: 0 0 0.5rem 0; font-size: 1.4rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem;
+       margin: 1rem 0; }
+  dt { color: #6b7280; }
+  code { background: rgba(127,127,127,0.15); padding: 0.1rem 0.35rem; border-radius: 4px; }
+  .probe { padding: 0.5rem 0.75rem; border-radius: 6px; margin: 0.5rem 0;
+           border: 1px solid rgba(127,127,127,0.3); }
+  .probe.ok { border-color: #16a34a; }
+  .probe.warn { border-color: #ca8a04; }
+  .probe.bad { border-color: #dc2626; }
+  .badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px;
+           font-size: 0.75rem; margin-left: 0.5rem; vertical-align: middle; }
+  .badge.ok { background: #16a34a; color: #fff; }
+  .badge.warn { background: #ca8a04; color: #fff; }
+  .badge.bad { background: #dc2626; color: #fff; }
+  nav a { margin-right: 0.75rem; }
+  footer { color: #6b7280; font-size: 0.85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+  <div class="banner">running</div>
+  <h1>{{ app_name }}</h1>
+  <p>Throwaway deploy test (SPEC-005). No product logic.</p>
+  <nav>
+    <a href="/">status</a> &middot;
+    <a href="/login">login</a> &middot;
+    <a href="/notes">notes</a> &middot;
+    <a href="/healthz">/healthz</a> &middot;
+    <a href="/version">/version</a> &middot;
+    <a href="/metrics">/metrics</a> &middot;
+    <a href="/probe/s3">/probe/s3</a>
+  </nav>
+  <dl>
+    <dt>version</dt>     <dd><code>{{ version }}</code></dd>
+    <dt>commit</dt>      <dd><code>{{ commit }}</code></dd>
+    <dt>built_at</dt>    <dd><code>{{ built_at }}</code></dd>
+    <dt>server time</dt><dd><code>{{ server_time }}</code></dd>
+    <dt>hostname</dt>    <dd><code>{{ hostname }}</code></dd>
+  </dl>
+
+  <h2>Probes</h2>
+  {% set db_class = 'ok' if db.reachable else ('warn' if db.configured else 'bad') %}
+  <div class="probe {{ db_class }}">
+    <strong>postgres</strong>
+    <span class="badge {{ db_class }}">
+      {%- if db.reachable %}ok{% elif db.configured %}unreachable{% else %}not configured{% endif -%}
+    </span>
+    <div><code>{{ db.detail }}</code></div>
+  </div>
+
+  {% set s3_class = 'ok' if s3.reachable else ('warn' if s3.configured else 'bad') %}
+  <div class="probe {{ s3_class }}">
+    <strong>object store</strong>
+    <span class="badge {{ s3_class }}">
+      {%- if s3.reachable %}ok{% elif s3.configured %}pending{% else %}not configured{% endif -%}
+    </span>
+    <div><code>{{ s3.detail }}</code></div>
+  </div>
+
+  {% set m_class = 'ok' if metrics.configured else 'bad' %}
+  <div class="probe {{ m_class }}">
+    <strong>metrics</strong>
+    <span class="badge {{ m_class }}">
+      {%- if metrics.configured %}enabled{% else %}not configured{% endif -%}
+    </span>
+    <div><code>{{ metrics.detail }}</code></div>
+  </div>
+
+  <footer>SPEC-005 · SIRPI/SliceArrow deploy due-diligence</footer>
+</body>
+</html>

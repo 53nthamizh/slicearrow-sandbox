@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ app_name }} — notes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         margin: 0; padding: 2rem; max-width: 720px; margin-inline: auto; line-height: 1.5; }
+  h1 { margin: 0 0 0.5rem 0; font-size: 1.4rem; }
+  form { display: grid; gap: 0.5rem; margin: 1rem 0; }
+  textarea { padding: 0.5rem 0.75rem; font: inherit; min-height: 4rem; resize: vertical;
+             border: 1px solid rgba(127,127,127,0.4); border-radius: 6px; background: transparent; }
+  button { padding: 0.5rem 0.9rem; font: inherit; cursor: pointer;
+           background: #16a34a; color: #fff; border: 0; border-radius: 6px; font-weight: 600;
+           justify-self: start; }
+  ul.notes { list-style: none; padding: 0; margin: 1rem 0; }
+  ul.notes li { padding: 0.6rem 0.75rem; border: 1px solid rgba(127,127,127,0.3);
+                border-radius: 6px; margin: 0.4rem 0; }
+  ul.notes .meta { color: #6b7280; font-size: 0.8rem; }
+  .notice { padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #ca8a04;
+            background: rgba(202,138,4,0.08); }
+  nav a { margin-right: 0.75rem; }
+  footer { color: #6b7280; font-size: 0.85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+  <h1>{{ app_name }} — notes</h1>
+  <nav>
+    <a href="/">status</a> &middot;
+    <a href="/logout">logout</a> &middot;
+    <a href="/version">/version</a>
+  </nav>
+  {% if user %}<p>signed in as <code>{{ user.email }}</code></p>{% endif %}
+
+  {% if not_configured %}
+    <div class="notice">
+      <strong>not configured:</strong> <code>{{ detail }}</code>
+    </div>
+  {% else %}
+    <form method="post" action="/notes">
+      <textarea name="body" maxlength="2000" placeholder="write a note..." required></textarea>
+      <button type="submit">save</button>
+    </form>
+    <h2>your last 50</h2>
+    {% if notes_list %}
+      <ul class="notes">
+        {% for n in notes_list %}
+          <li>
+            <div class="meta">#{{ n.id }} · {{ n.created_at }}</div>
+            <div>{{ n.body }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p><em>no notes yet.</em></p>
+    {% endif %}
+  {% endif %}
+
+  <footer>SPEC-005</footer>
+</body>
+</html>

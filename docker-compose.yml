@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: slicearrow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sandbox
+      POSTGRES_PASSWORD: sandbox
+      POSTGRES_DB: sandbox
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandbox -d sandbox"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: slicearrow-sandbox:dev
+    container_name: slicearrow-sandbox
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      APP_VERSION: "0.2.0-local"
+      GIT_COMMIT: "local-dev"
+      BUILT_AT: "local"
+      PORT: "8080"
+      DATABASE_URL: "postgresql://sandbox:sandbox@db:5432/sandbox"
+      ADMIN_EMAIL: "[email protected]"
+      ADMIN_PASSWORD: "sandbox-admin-pw"
+      FLASK_SECRET_KEY: "change-me-in-real-deploys"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dbdata:

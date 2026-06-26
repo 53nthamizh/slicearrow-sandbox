@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ app_name }} — login</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         margin: 0; padding: 2rem; max-width: 480px; margin-inline: auto; line-height: 1.5; }
+  h1 { margin: 0 0 0.5rem 0; font-size: 1.4rem; }
+  form { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: #6b7280; }
+  input { padding: 0.5rem 0.75rem; font: inherit;
+          border: 1px solid rgba(127,127,127,0.4); border-radius: 6px; background: transparent; }
+  button { padding: 0.6rem 1rem; font: inherit; cursor: pointer;
+           background: #16a34a; color: #fff; border: 0; border-radius: 6px; font-weight: 600; }
+  .flash { padding: 0.5rem 0.75rem; border-radius: 6px; margin: 0.5rem 0;
+           border: 1px solid rgba(127,127,127,0.3); }
+  .flash.error { border-color: #dc2626; }
+  .notice { padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #ca8a04;
+            background: rgba(202,138,4,0.08); }
+  nav a { margin-right: 0.75rem; }
+  footer { color: #6b7280; font-size: 0.85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+  <h1>{{ app_name }} — login</h1>
+  <nav><a href="/">status</a> &middot; <a href="/notes">notes</a></nav>
+
+  {% if not_configured %}
+    <div class="notice">
+      <strong>not configured:</strong> <code>{{ detail }}</code><br>
+      Set <code>DATABASE_URL</code> and restart to enable login.
+    </div>
+  {% else %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="post" action="/login">
+      <label>email
+        <input type="email" name="email" autocomplete="username" required autofocus>
+      </label>
+      <label>password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">sign in</button>
+    </form>
+  {% endif %}
+
+  <footer>SPEC-005</footer>
+</body>
+</html>
